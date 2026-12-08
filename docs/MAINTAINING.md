@@ -9,7 +9,7 @@ Notes for whoever runs this after me.
 | `site/` | The dashboard. Plain HTML, CSS and JavaScript, no build step. |
 | `worker/` | Cloudflare Worker that serves live readings at `/current` and `/recent`. |
 | `scripts/fetch_history.py` | Pulls new records from Ambient and appends them to `data/history/`. |
-| `.github/workflows/update-and-deploy.yml` | Runs the history script every 3 hours and redeploys the site. |
+| `.github/workflows/update-and-deploy.yml` | Runs the history script hourly (GitHub skips some runs; each run catches up) and redeploys the site. |
 | `tests/` | Tests for the Worker and the history script, run against fake data. |
 
 ## Secrets

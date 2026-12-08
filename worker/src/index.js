@@ -49,7 +49,7 @@ const ROUTES = {
 
 // In-memory cache, per Worker instance. The Cache API is a no-op on workers.dev,
 // so this is what keeps Ambient from being hit on every page load.
-const memo = new Map(); // path -> { body, expires, inflight }
+const memo = new Map(); // path -> { body, expires }
 
 export function pick(record) {
   const out = {};
@@ -102,28 +102,22 @@ async function buildBody(path, env) {
 }
 
 async function getCached(path, env) {
-  const now = Date.now();
-  const entry = memo.get(path) || {};
-  if (entry.body && entry.expires > now) return { body: entry.body, stale: false };
-  if (entry.inflight) return entry.inflight; // collapse simultaneous requests into one upstream call
-
-  const p = (async () => {
-    try {
-      const body = { ...(await buildBody(path, env)), fetchedAt: new Date().toISOString() };
-      memo.set(path, { body, expires: Date.now() + ROUTES[path].ttlSeconds * 1000 });
-      return { body, stale: false };
-    } catch (err) {
-      // Serve the last good copy if Ambient hiccups
-      if (entry.body) {
-        memo.set(path, { body: entry.body, expires: Date.now() + 15000 });
-        return { body: entry.body, stale: true };
-      }
-      memo.delete(path); // nothing cached, let the next request retry
-      throw err;
+  const entry = memo.get(path);
+  if (entry && entry.expires > Date.now()) return { body: entry.body, stale: false };
+  // Only plain data is kept between requests. A promise from one request can't be
+  // awaited by another on Cloudflare, so each cache miss makes its own call.
+  try {
+    const body = { ...(await buildBody(path, env)), fetchedAt: new Date().toISOString() };
+    memo.set(path, { body, expires: Date.now() + ROUTES[path].ttlSeconds * 1000 });
+    return { body, stale: false };
+  } catch (err) {
+    // Serve the last good copy if Ambient hiccups
+    if (entry && entry.body) {
+      memo.set(path, { body: entry.body, expires: Date.now() + 15000 });
+      return { body: entry.body, stale: true };
     }
-  })();
-  memo.set(path, { ...entry, inflight: p });
-  return p;
+    throw err;
+  }
 }
 
 function corsHeaders(origin) {

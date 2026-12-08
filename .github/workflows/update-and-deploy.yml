@@ -2,9 +2,9 @@ name: Update history and deploy site
 
 on:
   schedule:
-    # Every 3 hours at :23 (off the top of the hour, when GitHub is busiest).
-    # Late or skipped runs are fine: the script backfills anything missed.
-    - cron: "23 */3 * * *"
+    # Hourly at :17 (off the top of the hour, when GitHub is busiest). GitHub skips
+    # many scheduled runs under load; that's fine, each run backfills what was missed.
+    - cron: "17 * * * *"
   workflow_dispatch: {}
   push:
     branches: [main]

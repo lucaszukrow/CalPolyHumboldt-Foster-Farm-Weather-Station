@@ -278,7 +278,14 @@ async function loadRecent() {
     renderCurrent();
     if (state.booted && state.range === "1") await selectRange("1", { quiet: true });
   } catch {
-    // Live series unavailable; the 24 h view falls back to the history archive.
+    // Live series unavailable: use the archive's last 24 hours so today's numbers still work.
+    if (!state.recent.length) {
+      try {
+        const since = Date.now() - DAY;
+        state.recent = (await historySince(since)).filter((r) => r.dateutc >= since);
+        renderCurrent();
+      } catch { /* archive unavailable too */ }
+    }
   }
 }
 
@@ -741,10 +748,10 @@ async function nwsDays() {
         desc += `. ${night}: ${d.nightText}${chance(d.nightPop)}`;
       }
     } else {
-      desc = `${night}: ${d.nightText || ""}${chance(d.nightPop)}`;
+      desc = isToday ? `${d.nightText || ""}${chance(d.nightPop)}` : `${night}: ${d.nightText || ""}${chance(d.nightPop)}`;
     }
     return {
-      key: d.key, isToday, hi: d.hi, lo: d.lo, pop: null, desc,
+      key: d.key, isToday, label: isToday && !d.text ? "Tonight" : null, hi: d.hi, lo: d.lo, pop: null, desc,
       icon: iconFromText(d.text || d.nightText || ""), amt: null,
     };
   });
@@ -781,7 +788,7 @@ function renderForecast(days, source) {
 
     const name = document.createElement("span");
     name.className = "fc-day";
-    name.textContent = day.isToday ? "Today" : wd.format(Date.UTC(y, m - 1, dd, 12));
+    name.textContent = day.label || (day.isToday ? "Today" : wd.format(Date.UTC(y, m - 1, dd, 12)));
 
     const ic = document.createElement("span");
     ic.className = "fc-icon";

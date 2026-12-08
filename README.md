@@ -8,7 +8,7 @@ The dashboard shows current conditions, a radar loop, the National Weather Servi
 
 ## Using the data
 
-The full record lives in `data/history/`, one CSV per month (months split in UTC). It's updated every 3 hours.
+The full record lives in `data/history/`, one CSV per month (months split in UTC). It updates about once an hour, though GitHub sometimes skips runs and the next one catches up.
 
 - `dateutc` is milliseconds since January 1, 1970 (UTC). `time_utc` is the same moment written out.
 - Units are what the station reports: °F, mph, inHg, inches of rain, W/m² for sunlight.
@@ -18,7 +18,7 @@ The full record lives in `data/history/`, one CSV per month (months split in UTC
 
 ## How it works
 
-The station uploads to Ambient Weather. A small Cloudflare Worker fetches the latest readings for the dashboard, and a scheduled GitHub Action saves the history into this repo. The dashboard itself is a static page on GitHub Pages.
+The station uploads to Ambient Weather. A small Cloudflare Worker fetches the latest readings for the dashboard, and a scheduled GitHub Action saves the history into this repo about once an hour. The dashboard itself is a static page on GitHub Pages.
 
 The Ambient Weather keys are stored as encrypted secrets in Cloudflare and GitHub. They are not in this repo or on the site, and the data that gets published leaves out the station's hardware ID and account details.
 
