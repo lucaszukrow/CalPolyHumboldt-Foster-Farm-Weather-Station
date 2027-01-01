@@ -1,7 +1,8 @@
 {
   "files": [
     "history/2026-11.csv",
-    "history/2026-12.csv"
+    "history/2026-12.csv",
+    "history/2027-01.csv"
   ],
   "columns": [
     "dateutc",
@@ -28,7 +29,7 @@
     "uv",
     "solarradiation"
   ],
-  "records": 14092,
+  "records": 14163,
   "first": "2026-11-12T15:59:00Z",
-  "last": "2026-12-31T18:45:00Z"
+  "last": "2027-01-01T00:40:00Z"
 }
